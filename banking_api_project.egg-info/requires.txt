@@ -1,0 +1,7 @@
+starlette==0.37.2
+uvicorn[standard]==0.29.0
+
+[dev]
+pytest>=6.0
+black>=21.0
+flake8>=3.9

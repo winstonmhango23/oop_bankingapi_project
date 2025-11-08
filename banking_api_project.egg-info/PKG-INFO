@@ -1,0 +1,13 @@
+Metadata-Version: 2.4
+Name: banking-api-project
+Version: 1.0.0
+Summary: A comprehensive banking API demonstrating advanced OOP concepts
+Author: Python OOP Developer
+Requires-Python: >=3.7
+Requires-Dist: starlette==0.37.2
+Requires-Dist: uvicorn[standard]==0.29.0
+Provides-Extra: dev
+Requires-Dist: pytest>=6.0; extra == "dev"
+Requires-Dist: black>=21.0; extra == "dev"
+Requires-Dist: flake8>=3.9; extra == "dev"
+Dynamic: requires-python
