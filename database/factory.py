@@ -2,6 +2,9 @@
 from typing import Optional
 from database.base import DatabaseInterface
 from database.sqlite import SQLiteDatabase
+from database.mongodb import MongoDBDatabase
+from database.mysql import MySQLDatabase
+from database.postgresql import PostgreSQLDatabase
 
 
 class DatabaseFactory:
@@ -14,14 +17,23 @@ class DatabaseFactory:
             db_path = kwargs.get("db_path", "banking.db")
             return SQLiteDatabase(db_path=db_path)
         elif db_type.lower() == "postgresql":
-            # Placeholder for PostgreSQL implementation
-            raise NotImplementedError("PostgreSQL implementation not yet available")
+            host = kwargs.get("host", "localhost")
+            port = kwargs.get("port", 5432)
+            database = kwargs.get("database", "banking")
+            username = kwargs.get("username", "postgres")
+            password = kwargs.get("password", "")
+            return PostgreSQLDatabase(host=host, port=port, database=database, username=username, password=password)
         elif db_type.lower() == "mysql":
-            # Placeholder for MySQL implementation
-            raise NotImplementedError("MySQL implementation not yet available")
+            host = kwargs.get("host", "localhost")
+            port = kwargs.get("port", 3306)
+            database = kwargs.get("database", "banking")
+            username = kwargs.get("username", "root")
+            password = kwargs.get("password", "")
+            return MySQLDatabase(host=host, port=port, database=database, username=username, password=password)
         elif db_type.lower() == "mongodb":
-            # Placeholder for MongoDB implementation
-            raise NotImplementedError("MongoDB implementation not yet available")
+            connection_string = kwargs.get("connection_string", "mongodb://localhost:27017")
+            database_name = kwargs.get("database_name", "banking")
+            return MongoDBDatabase(connection_string=connection_string, database_name=database_name)
         else:
             raise ValueError(f"Unsupported database type: {db_type}")
 

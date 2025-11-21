@@ -179,42 +179,113 @@ curl -X POST http://127.0.0.1:8006/accounts \
 The API supports multiple database backends through its database abstraction layer:
 
 1. **SQLite** (Default) - Ready to use with no additional configuration
-2. **PostgreSQL** - Implementation placeholder available
-3. **MySQL** - Implementation placeholder available
-4. **MongoDB** - Implementation placeholder available
+2. **PostgreSQL** - Fully implemented PostgreSQL support
+3. **MySQL** - Fully implemented MySQL support
+4. **MongoDB** - Fully implemented MongoDB support
 
 ### Default Database (SQLite)
 
 The application uses SQLite as the default database, which requires no additional setup. The database file is automatically created as `banking.db` in the project root directory.
 
-### Configuring Other Databases
+### Configuring PostgreSQL
 
-To use other databases, you would need to:
+To use PostgreSQL instead of SQLite:
 
-1. Implement the database interface for your chosen database
-2. Update the database factory to support your database type
-3. Configure connection parameters
+1. Ensure PostgreSQL is installed and running on your system
+2. Create a database for the application:
+   ```sql
+   CREATE DATABASE banking;
+   ```
+3. Create a user with appropriate permissions:
+   ```sql
+   CREATE USER banking_user WITH PASSWORD 'secure_password';
+   GRANT ALL PRIVILEGES ON DATABASE banking TO banking_user;
+   ```
+4. Install the required Python dependencies:
+   ```bash
+   uv pip install asyncpg
+   ```
 
-Example configuration structure:
-```python
-# For PostgreSQL (when implemented)
-DatabaseFactory.create_database("postgresql", 
-    host="localhost",
-    port=5432,
-    database="banking",
-    username="user",
-    password="password"
-)
+5. Configure the database type in the factory:
+   ```python
+   # In your application configuration
+   DatabaseFactory.create_database("postgresql", 
+       host="localhost",
+       port=5432,
+       database="banking",
+       username="banking_user",
+       password="secure_password"
+   )
+   ```
 
-# For MySQL (when implemented)
-DatabaseFactory.create_database("mysql",
-    host="localhost",
-    port=3306,
-    database="banking",
-    username="user",
-    password="password"
-)
-```
+PostgreSQL connection parameters:
+- `host`: PostgreSQL server host (default: "localhost")
+- `port`: PostgreSQL server port (default: 5432)
+- `database`: Name of the database to use (default: "banking")
+- `username`: PostgreSQL username (default: "postgres")
+- `password`: PostgreSQL password (default: "")
+
+### Configuring MySQL
+
+To use MySQL instead of SQLite:
+
+1. Ensure MySQL is installed and running on your system
+2. Create a database for the application:
+   ```sql
+   CREATE DATABASE banking;
+   ```
+3. Create a user with appropriate permissions:
+   ```sql
+   CREATE USER 'banking_user'@'localhost' IDENTIFIED BY 'secure_password';
+   GRANT ALL PRIVILEGES ON banking.* TO 'banking_user'@'localhost';
+   FLUSH PRIVILEGES;
+   ```
+4. Install the required Python dependencies:
+   ```bash
+   uv pip install aiomysql
+   ```
+
+5. Configure the database type in the factory:
+   ```python
+   # In your application configuration
+   DatabaseFactory.create_database("mysql", 
+       host="localhost",
+       port=3306,
+       database="banking",
+       username="banking_user",
+       password="secure_password"
+   )
+   ```
+
+MySQL connection parameters:
+- `host`: MySQL server host (default: "localhost")
+- `port`: MySQL server port (default: 3306)
+- `database`: Name of the database to use (default: "banking")
+- `username`: MySQL username (default: "root")
+- `password`: MySQL password (default: "")
+
+### Configuring MongoDB
+
+To use MongoDB instead of SQLite:
+
+1. Ensure MongoDB is installed and running on your system
+2. Install the required Python dependencies:
+   ```bash
+   uv pip install motor
+   ```
+
+3. Configure the database type in the factory:
+   ```python
+   # In your application configuration
+   DatabaseFactory.create_database("mongodb", 
+       connection_string="mongodb://localhost:27017",
+       database_name="banking"
+   )
+   ```
+
+MongoDB connection parameters:
+- `connection_string`: MongoDB connection string (default: "mongodb://localhost:27017")
+- `database_name`: Name of the database to use (default: "banking")
 
 ## Running Tests
 
