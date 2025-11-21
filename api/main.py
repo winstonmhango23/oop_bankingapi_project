@@ -4,9 +4,10 @@ from starlette.routing import Route, Mount
 from starlette.responses import JSONResponse, PlainTextResponse
 from starlette.middleware import Middleware
 from starlette.middleware.cors import CORSMiddleware
-from api.bank_api import bank_routes
-from api.customer_api import customer_routes
-from api.account_api import account_routes
+from api.bank_api import bank_routes, bank_service, branch_service
+from api.customer_api import customer_routes, customer_service
+from api.account_api import account_routes, account_service
+from database.factory import close_database
 
 
 async def homepage(request):
@@ -29,6 +30,19 @@ async def server_error(request, exc):
         "error": "Internal server error",
         "message": "An unexpected error occurred"
     }, status_code=500)
+
+
+async def startup():
+    """Initialize services on startup"""
+    await bank_service.initialize()
+    await branch_service.initialize()
+    await customer_service.initialize()
+    await account_service.initialize()
+
+
+async def shutdown():
+    """Clean up on shutdown"""
+    await close_database()
 
 
 routes = [
@@ -56,5 +70,7 @@ app = Starlette(
     debug=True,
     routes=routes,
     middleware=middleware,
-    exception_handlers=exception_handlers
+    exception_handlers=exception_handlers,
+    on_startup=[startup],
+    on_shutdown=[shutdown]
 )

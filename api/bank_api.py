@@ -15,7 +15,7 @@ branch_service = BranchService(bank_service)
 class BanksEndpoint(HTTPEndpoint):
     async def get(self, request):
         """List all banks"""
-        banks = bank_service.list_banks()
+        banks = await bank_service.list_banks()
         return JSONResponse([bank.to_dict() for bank in banks])
     
     async def post(self, request):
@@ -43,7 +43,7 @@ class BanksEndpoint(HTTPEndpoint):
             )
             
             # Create bank
-            bank = bank_service.create_bank(
+            bank = await bank_service.create_bank(
                 name=data['name'],
                 address=address,
                 bic_code=data['bic_code']
@@ -61,7 +61,7 @@ class BankEndpoint(HTTPEndpoint):
     async def get(self, request):
         """Get a specific bank"""
         bank_id = request.path_params['bank_id']
-        bank = bank_service.get_bank(bank_id)
+        bank = await bank_service.get_bank(bank_id)
         
         if not bank:
             return JSONResponse(
@@ -74,7 +74,7 @@ class BankEndpoint(HTTPEndpoint):
     async def put(self, request):
         """Update a bank"""
         bank_id = request.path_params['bank_id']
-        bank = bank_service.get_bank(bank_id)
+        bank = await bank_service.get_bank(bank_id)
         
         if not bank:
             return JSONResponse(
@@ -86,7 +86,7 @@ class BankEndpoint(HTTPEndpoint):
             data = await request.json()
             
             # Update bank
-            updated_bank = bank_service.update_bank(
+            updated_bank = await bank_service.update_bank(
                 bank_id=bank_id,
                 name=data.get('name'),
                 bic_code=data.get('bic_code')
@@ -108,7 +108,7 @@ class BankEndpoint(HTTPEndpoint):
     async def delete(self, request):
         """Delete a bank"""
         bank_id = request.path_params['bank_id']
-        success = bank_service.delete_bank(bank_id)
+        success = await bank_service.delete_bank(bank_id)
         
         if not success:
             return JSONResponse(
@@ -123,7 +123,7 @@ class BranchesEndpoint(HTTPEndpoint):
     async def get(self, request):
         """List all branches for a bank"""
         bank_id = request.path_params['bank_id']
-        branches = branch_service.list_branches(bank_id)
+        branches = await branch_service.list_branches(bank_id)
         return JSONResponse([branch.to_dict() for branch in branches])
     
     async def post(self, request):
@@ -131,7 +131,7 @@ class BranchesEndpoint(HTTPEndpoint):
         bank_id = request.path_params['bank_id']
         
         # Check if bank exists
-        bank = bank_service.get_bank(bank_id)
+        bank = await bank_service.get_bank(bank_id)
         if not bank:
             return JSONResponse(
                 {"error": "Bank not found"}, 
@@ -161,7 +161,7 @@ class BranchesEndpoint(HTTPEndpoint):
             )
             
             # Create branch
-            branch = branch_service.create_branch(
+            branch = await branch_service.create_branch(
                 name=data['name'],
                 address=address,
                 bank_id=bank_id
@@ -186,7 +186,7 @@ class BranchEndpoint(HTTPEndpoint):
         """Get a specific branch"""
         bank_id = request.path_params['bank_id']
         branch_id = request.path_params['branch_id']
-        branch = branch_service.get_branch(bank_id, branch_id)
+        branch = await branch_service.get_branch(bank_id, branch_id)
         
         if not branch:
             return JSONResponse(
@@ -200,7 +200,7 @@ class BranchEndpoint(HTTPEndpoint):
         """Update a branch"""
         bank_id = request.path_params['bank_id']
         branch_id = request.path_params['branch_id']
-        branch = branch_service.get_branch(bank_id, branch_id)
+        branch = await branch_service.get_branch(bank_id, branch_id)
         
         if not branch:
             return JSONResponse(
@@ -212,7 +212,7 @@ class BranchEndpoint(HTTPEndpoint):
             data = await request.json()
             
             # Update branch
-            updated_branch = branch_service.update_branch(
+            updated_branch = await branch_service.update_branch(
                 bank_id=bank_id,
                 branch_id=branch_id,
                 name=data.get('name')
@@ -235,7 +235,7 @@ class BranchEndpoint(HTTPEndpoint):
         """Delete a branch"""
         bank_id = request.path_params['bank_id']
         branch_id = request.path_params['branch_id']
-        success = branch_service.delete_branch(bank_id, branch_id)
+        success = await branch_service.delete_branch(bank_id, branch_id)
         
         if not success:
             return JSONResponse(

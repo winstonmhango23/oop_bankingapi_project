@@ -2,7 +2,7 @@ Metadata-Version: 2.4
 Name: banking-api-project
 Version: 1.0.0
 Summary: A comprehensive banking API demonstrating advanced OOP concepts
-Author: Python OOP Developer
+Author: Winston Mhango
 Requires-Python: >=3.7
 Requires-Dist: starlette==0.37.2
 Requires-Dist: uvicorn[standard]==0.29.0

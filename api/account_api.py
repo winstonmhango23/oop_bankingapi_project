@@ -15,7 +15,7 @@ account_service = AccountService()
 class AccountsEndpoint(HTTPEndpoint):
     async def get(self, request):
         """List all accounts"""
-        accounts = account_service.list_accounts()
+        accounts = await account_service.list_accounts()
         return JSONResponse([account.to_dict() for account in accounts])
     
     async def post(self, request):
@@ -58,7 +58,7 @@ class AccountsEndpoint(HTTPEndpoint):
                 kwargs['tax_id'] = data['tax_id']
             
             # Create account
-            account = account_service.create_account(
+            account = await account_service.create_account(
                 account_type=account_type,
                 name=data['name'],
                 customer_id=data['customer_id'],
@@ -78,7 +78,7 @@ class AccountEndpoint(HTTPEndpoint):
     async def get(self, request):
         """Get a specific account"""
         account_id = request.path_params['account_id']
-        account = account_service.get_account(account_id)
+        account = await account_service.get_account(account_id)
         
         if not account:
             return JSONResponse(
@@ -93,7 +93,7 @@ class AccountBalanceEndpoint(HTTPEndpoint):
     async def get(self, request):
         """Get account balance"""
         account_id = request.path_params['account_id']
-        balance = account_service.get_account_balance(account_id)
+        balance = await account_service.get_account_balance(account_id)
         
         if balance is None:
             return JSONResponse(
@@ -108,7 +108,7 @@ class AccountDepositEndpoint(HTTPEndpoint):
     async def post(self, request):
         """Deposit money into account"""
         account_id = request.path_params['account_id']
-        account = account_service.get_account(account_id)
+        account = await account_service.get_account(account_id)
         
         if not account:
             return JSONResponse(
@@ -128,7 +128,7 @@ class AccountDepositEndpoint(HTTPEndpoint):
             amount = Decimal(str(data['amount']))
             description = data.get('description', 'Deposit')
             
-            success = account_service.deposit(account_id, amount, description)
+            success = await account_service.deposit(account_id, amount, description)
             
             if not success:
                 return JSONResponse(
@@ -137,7 +137,7 @@ class AccountDepositEndpoint(HTTPEndpoint):
                 )
             
             # Return updated account info
-            updated_account = account_service.get_account(account_id)
+            updated_account = await account_service.get_account(account_id)
             if updated_account:
                 return JSONResponse(updated_account.to_dict())
             else:
@@ -156,7 +156,7 @@ class AccountWithdrawEndpoint(HTTPEndpoint):
     async def post(self, request):
         """Withdraw money from account"""
         account_id = request.path_params['account_id']
-        account = account_service.get_account(account_id)
+        account = await account_service.get_account(account_id)
         
         if not account:
             return JSONResponse(
@@ -176,7 +176,7 @@ class AccountWithdrawEndpoint(HTTPEndpoint):
             amount = Decimal(str(data['amount']))
             description = data.get('description', 'Withdrawal')
             
-            success = account_service.withdraw(account_id, amount, description)
+            success = await account_service.withdraw(account_id, amount, description)
             
             if not success:
                 return JSONResponse(
@@ -185,7 +185,7 @@ class AccountWithdrawEndpoint(HTTPEndpoint):
                 )
             
             # Return updated account info
-            updated_account = account_service.get_account(account_id)
+            updated_account = await account_service.get_account(account_id)
             if updated_account:
                 return JSONResponse(updated_account.to_dict())
             else:
@@ -204,7 +204,7 @@ class AccountTransferEndpoint(HTTPEndpoint):
     async def post(self, request):
         """Transfer money between accounts"""
         from_account_id = request.path_params['account_id']
-        from_account = account_service.get_account(from_account_id)
+        from_account = await account_service.get_account(from_account_id)
         
         if not from_account:
             return JSONResponse(
@@ -227,7 +227,7 @@ class AccountTransferEndpoint(HTTPEndpoint):
             amount = Decimal(str(data['amount']))
             description = data.get('description', 'Transfer')
             
-            success = account_service.transfer(from_account_id, to_account_id, amount, description)
+            success = await account_service.transfer(from_account_id, to_account_id, amount, description)
             
             if not success:
                 return JSONResponse(
@@ -236,7 +236,7 @@ class AccountTransferEndpoint(HTTPEndpoint):
                 )
             
             # Return updated from account info
-            updated_account = account_service.get_account(from_account_id)
+            updated_account = await account_service.get_account(from_account_id)
             if updated_account:
                 return JSONResponse(updated_account.to_dict())
             else:
@@ -255,7 +255,7 @@ class AccountActivateEndpoint(HTTPEndpoint):
     async def post(self, request):
         """Activate an account"""
         account_id = request.path_params['account_id']
-        success = account_service.activate_account(account_id)
+        success = await account_service.activate_account(account_id)
         
         if not success:
             return JSONResponse(
@@ -270,7 +270,7 @@ class AccountDeactivateEndpoint(HTTPEndpoint):
     async def post(self, request):
         """Deactivate an account"""
         account_id = request.path_params['account_id']
-        success = account_service.deactivate_account(account_id)
+        success = await account_service.deactivate_account(account_id)
         
         if not success:
             return JSONResponse(

@@ -3,7 +3,7 @@ from setuptools import setup, find_packages
 setup(
     name="banking-api-project",
     version="1.0.0",
-    author="Python OOP Developer",
+    author="winston mhango",
     description="A comprehensive banking API demonstrating advanced OOP concepts",
     packages=find_packages(),
     install_requires=[

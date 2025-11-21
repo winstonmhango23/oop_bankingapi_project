@@ -14,7 +14,7 @@ customer_service = CustomerService()
 class CustomersEndpoint(HTTPEndpoint):
     async def get(self, request):
         """List all customers"""
-        customers = customer_service.list_customers()
+        customers = await customer_service.list_customers()
         return JSONResponse([customer.to_dict() for customer in customers])
     
     async def post(self, request):
@@ -42,7 +42,7 @@ class CustomersEndpoint(HTTPEndpoint):
             )
             
             # Create customer
-            customer = customer_service.create_customer(
+            customer = await customer_service.create_customer(
                 name=data['name'],
                 email=data['email'],
                 phone=data['phone'],
@@ -62,7 +62,7 @@ class CustomerEndpoint(HTTPEndpoint):
     async def get(self, request):
         """Get a specific customer"""
         customer_id = request.path_params['customer_id']
-        customer = customer_service.get_customer(customer_id)
+        customer = await customer_service.get_customer(customer_id)
         
         if not customer:
             return JSONResponse(
@@ -75,7 +75,7 @@ class CustomerEndpoint(HTTPEndpoint):
     async def put(self, request):
         """Update a customer"""
         customer_id = request.path_params['customer_id']
-        customer = customer_service.get_customer(customer_id)
+        customer = await customer_service.get_customer(customer_id)
         
         if not customer:
             return JSONResponse(
@@ -87,7 +87,7 @@ class CustomerEndpoint(HTTPEndpoint):
             data = await request.json()
             
             # Update customer
-            updated_customer = customer_service.update_customer(
+            updated_customer = await customer_service.update_customer(
                 customer_id=customer_id,
                 name=data.get('name'),
                 email=data.get('email'),
@@ -110,7 +110,7 @@ class CustomerEndpoint(HTTPEndpoint):
     async def delete(self, request):
         """Delete a customer"""
         customer_id = request.path_params['customer_id']
-        success = customer_service.delete_customer(customer_id)
+        success = await customer_service.delete_customer(customer_id)
         
         if not success:
             return JSONResponse(
@@ -125,7 +125,7 @@ class CustomerKYCVerifyEndpoint(HTTPEndpoint):
     async def post(self, request):
         """Verify customer KYC"""
         customer_id = request.path_params['customer_id']
-        success = customer_service.verify_customer_kyc(customer_id)
+        success = await customer_service.verify_customer_kyc(customer_id)
         
         if not success:
             return JSONResponse(
